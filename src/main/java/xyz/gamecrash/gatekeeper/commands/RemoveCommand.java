@@ -2,6 +2,8 @@ package xyz.gamecrash.gatekeeper.commands;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.velocitypowered.api.command.BrigadierCommand;
 import com.velocitypowered.api.command.CommandSource;
@@ -11,6 +13,7 @@ import xyz.gamecrash.gatekeeper.util.MessageUtil;
 import xyz.gamecrash.gatekeeper.util.UuidUtils;
 
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 public class RemoveCommand {
     private static final GateKeeper plugin = GateKeeper.getInstance();
@@ -26,6 +29,7 @@ public class RemoveCommand {
             .then(
                 BrigadierCommand.requiredArgumentBuilder("username", StringArgumentType.greedyString())
                     .executes(RemoveCommand::execute)
+                    .suggests(RemoveCommand::suggest)
             )
             .build();
     }
@@ -50,5 +54,12 @@ public class RemoveCommand {
         ctx.getSource().sendMessage(MessageUtil.prefixedMessage("messages.info.removed-from-whitelist", argument));
 
         return 1;
+    }
+
+    private static CompletableFuture<Suggestions> suggest(CommandContext<CommandSource> ctx, SuggestionsBuilder builder) {
+        db.getWhitelistUsernames().stream()
+            .filter(s -> s.toLowerCase().startsWith(builder.getRemainingLowerCase()))
+            .forEach(builder::suggest);
+        return builder.buildFuture();
     }
 }

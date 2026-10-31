@@ -2,6 +2,8 @@ package xyz.gamecrash.gatekeeper.commands;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.velocitypowered.api.command.BrigadierCommand;
 import com.velocitypowered.api.command.CommandSource;
@@ -9,6 +11,8 @@ import xyz.gamecrash.gatekeeper.GateKeeper;
 import xyz.gamecrash.gatekeeper.storage.Database;
 import xyz.gamecrash.gatekeeper.util.LuckPermsIntegration;
 import xyz.gamecrash.gatekeeper.util.MessageUtil;
+
+import java.util.concurrent.CompletableFuture;
 
 public class RemovegroupCommand {
     private static final GateKeeper plugin = GateKeeper.getInstance();
@@ -22,8 +26,9 @@ public class RemovegroupCommand {
                 return 1;
             })
             .then(
-                BrigadierCommand.requiredArgumentBuilder("username", StringArgumentType.greedyString())
+                BrigadierCommand.requiredArgumentBuilder("group", StringArgumentType.greedyString())
                     .executes(RemovegroupCommand::execute)
+                    .suggests(RemovegroupCommand::suggest)
             )
             .build();
     }
@@ -34,7 +39,7 @@ public class RemovegroupCommand {
             return 1;
         }
 
-        String argument = StringArgumentType.getString(ctx, "username");
+        String argument = StringArgumentType.getString(ctx, "group");
         if (!db.isGroupWhitelisted(argument)) {
             ctx.getSource().sendMessage(MessageUtil.prefixedMessage("messages.errors.group-not-whitelisted", argument));
             return 1;
@@ -44,5 +49,12 @@ public class RemovegroupCommand {
         ctx.getSource().sendMessage(MessageUtil.prefixedMessage("messages.info.removed-group-from-whitelist", argument));
 
         return 1;
+    }
+
+    private static CompletableFuture<Suggestions> suggest(CommandContext<CommandSource> ctx, SuggestionsBuilder builder) {
+        db.getWhitelistedGroups().stream()
+            .filter(s -> s.toLowerCase().startsWith(builder.getRemainingLowerCase()))
+            .forEach(builder::suggest);
+        return builder.buildFuture();
     }
 }

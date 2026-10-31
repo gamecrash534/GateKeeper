@@ -51,7 +51,7 @@ public class GateKeeper {
         logger.info("Enabling plugin");
         createDataDirectory();
         configManager = new ConfigManager(this);
-        database = initializeDatabase();
+        database = new Database(this);
     }
 
     @Subscribe
@@ -84,17 +84,6 @@ public class GateKeeper {
             dataDirectory.toFile().mkdirs();
             logger.info("Created missing plugin data directory");
         }
-    }
-
-    private Database initializeDatabase() {
-        Path dbPath = dataDirectory.resolve("whitelist.db");
-        logger.info("Database file {}", dbPath.toFile().exists() ? "found" : "not found, creating new one");
-        try {
-            dbPath.toFile().createNewFile();
-        } catch (IOException e) {
-            logger.error("Could not create whitelist.db: " + e.getMessage());
-        }
-        return new Database(this);
     }
 
     private void registerCommands() {

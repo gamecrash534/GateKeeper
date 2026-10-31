@@ -14,7 +14,7 @@ A plugin adding a basic whitelist system to velocity, with Bedrock player and Lu
 - `on` : Enables the whitelist
 - `off` : Disables the whitelist
 - `list` : Lists all players currently on the whitelist
-- `addgroup <group name>` : Adds a LuckPerms group to the whitelist
+- `addgroup <group name> [-f]` : Adds a LuckPerms group to the whitelist. If `-f` is used, it will not do a group existence check.
 - `removegroup <group name>` : Removes a LuckPerms group from the whitelist
 - `listgroups` : Lists all currently whitelisted LuckPerms groups
 - `clear` : Clears the entire whitelist
@@ -53,6 +53,7 @@ messages:
     whitelist-already-on: "<red>Whitelist is already enabled.</red>"
     whitelist-already-off: "<red>Whitelist is already disabled.</red>"
     lp-integration-missing: "<red>LuckPerms is required on the proxy to use the group whitelisting feature."
+    lp-group-missing: "<red>No group was found under this name."
   usage:
     add: "<red>Usage: /vwhitelist add <player></red>"
     addgroup: "<red>Usage: /vwhitelist add <group></red>"

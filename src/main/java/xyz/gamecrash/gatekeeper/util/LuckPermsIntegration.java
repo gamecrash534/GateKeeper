@@ -20,15 +20,23 @@ public class LuckPermsIntegration {
         api = getApi();
     }
 
+    public static Set<Group> getGroups() {
+        if (api == null) return Set.of();
+        return api.getGroupManager().getLoadedGroups();
+    }
+
+    public static boolean groupExists(String group) {
+        if (api == null) return false;
+        return api.getGroupManager().getGroup(group) != null;
+    }
+
     public static boolean isInGroup(UUID uuid, Set<String> groups) {
         if (api == null || groups.isEmpty()) return false;
         User user = api.getUserManager().getUser(uuid);
         if (user == null) return false;
 
         for (Group group : user.getInheritedGroups(user.getQueryOptions())) {
-            if (groups.contains(group.getName())) {
-                return true;
-            }
+            if (groups.contains(group.getName())) return true;
         }
         return false;
     }
@@ -42,7 +50,7 @@ public class LuckPermsIntegration {
             logger.info("Enabling LuckPerms integration");
             return LuckPermsProvider.get();
         } catch (IllegalStateException | NoClassDefFoundError e) {
-            logger.info("LuckPerms integration not present, skipping");
+            logger.info("LuckPerms not present, skipping");
             return null;
         }
     }

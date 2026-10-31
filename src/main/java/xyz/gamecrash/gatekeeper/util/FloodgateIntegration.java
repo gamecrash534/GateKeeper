@@ -36,7 +36,7 @@ public class FloodgateIntegration {
             logger.info("Enabling Floodgate integration");
             return FloodgateApi.getInstance();
         } catch (NoClassDefFoundError e) {
-            logger.info("Floodgate integration not found, skipping");
+            logger.info("Floodgate not present, skipping");
             return null;
         }
     }
