@@ -37,11 +37,10 @@ public class AddCommand {
 
         UUID uuid = UuidUtils.returnPlayerUUID(argument);
         if (uuid == null) {
-            ctx.getSource().sendMessage(MessageUtil.prefixedMessage("messages.errors.player-not-found", argument));
-            return 1;
+            uuid = com.velocitypowered.api.util.UuidUtils.generateOfflinePlayerUuid(argument);
         }
 
-        if (db.isWhitelisted(uuid)) {
+        if (db.isNameWhitelisted(argument) || db.isWhitelisted(uuid)) {
             ctx.getSource().sendMessage(MessageUtil.prefixedMessage("messages.errors.already-whitelisted", argument));
             return 1;
         }

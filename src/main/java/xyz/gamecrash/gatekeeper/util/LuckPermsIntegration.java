@@ -54,4 +54,16 @@ public class LuckPermsIntegration {
             return null;
         }
     }
+
+    public static boolean isNameInGroup(String name, Set<String> groups) {
+        if (api == null || groups.isEmpty())
+            return false;
+        UUID uuid = api.getUserManager().lookupUniqueId(name).join();
+        if (uuid == null)
+            return false;
+        User user = api.getUserManager().loadUser(uuid).join();
+
+        return user.getInheritedGroups(user.getQueryOptions()).stream()
+                .anyMatch(group -> groups.contains(group.getName()));
+    }
 }

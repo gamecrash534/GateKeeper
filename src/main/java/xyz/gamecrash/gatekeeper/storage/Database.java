@@ -22,9 +22,9 @@ public class Database {
             Path dbPath = plugin.getDataDirectory().resolve("database");
 
             store = new MVStore.Builder()
-                .fileName(dbPath.toString())
-                .compress()
-                .open();
+                    .fileName(dbPath.toString())
+                    .compress()
+                    .open();
 
             map = store.openMap("whitelist");
 
@@ -63,6 +63,10 @@ public class Database {
         return map.containsKey(uuid.toString());
     }
 
+    public boolean isNameWhitelisted(String name) {
+        return getWhitelistUsernames().stream().anyMatch(name::equalsIgnoreCase);
+    }
+
     public boolean isGroupWhitelisted(String group) {
         return getWhitelistedGroups().contains(group);
     }
@@ -73,6 +77,15 @@ public class Database {
 
     public boolean removeFromWhitelist(UUID uuid) {
         return map.remove(uuid.toString()) != null;
+    }
+
+    public boolean removeByName(String name) {
+        var keys = map.entrySet().stream()
+                .filter(e -> !e.getKey().equals("groups") && e.getValue().equalsIgnoreCase(name))
+                .map(java.util.Map.Entry::getKey)
+                .toList();
+        keys.forEach(map::remove);
+        return !keys.isEmpty();
     }
 
     public void clearWhitelist() {
@@ -89,17 +102,17 @@ public class Database {
 
     public Collection<String> getWhitelistUsernames() {
         return map.entrySet().stream()
-            .filter(e -> !e.getKey().equals("groups"))
-            .flatMap(e -> e.getValue().lines())
-            .collect(Collectors.toSet());
+                .filter(e -> !e.getKey().equals("groups"))
+                .flatMap(e -> e.getValue().lines())
+                .collect(Collectors.toSet());
     }
 
     private Set<String> parseGroups(String rawGroups) {
         if (rawGroups == null || rawGroups.isBlank()) return new LinkedHashSet<>();
 
         return Arrays.stream(rawGroups.split(";"))
-            .filter(group -> !group.isBlank())
-            .collect(Collectors.toCollection(LinkedHashSet::new));
+                .filter(group -> !group.isBlank())
+                .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
     private String serializeGroups(Set<String> groups) {

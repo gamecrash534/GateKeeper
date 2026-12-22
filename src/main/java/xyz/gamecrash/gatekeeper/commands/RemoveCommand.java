@@ -21,23 +21,28 @@ public class RemoveCommand {
 
     public static LiteralCommandNode<CommandSource> build() {
         return BrigadierCommand.literalArgumentBuilder("remove")
-            .requires(source -> source.hasPermission("whitelist.remove"))
-            .executes(ctx -> {
-                ctx.getSource().sendMessage(MessageUtil.prefixedMessage("messages.usage.remove"));
-                return 1;
-            })
-            .then(
-                BrigadierCommand.requiredArgumentBuilder("username", StringArgumentType.greedyString())
-                    .executes(RemoveCommand::execute)
-                    .suggests(RemoveCommand::suggest)
-            )
-            .build();
+                .requires(source -> source.hasPermission("whitelist.remove"))
+                .executes(ctx -> {
+                    ctx.getSource().sendMessage(MessageUtil.prefixedMessage("messages.usage.remove"));
+                    return 1;
+                })
+                .then(
+                        BrigadierCommand.requiredArgumentBuilder("username", StringArgumentType.greedyString())
+                                .executes(RemoveCommand::execute)
+                                .suggests(RemoveCommand::suggest))
+                .build();
     }
 
     private static int execute(CommandContext<CommandSource> ctx) {
         String argument = StringArgumentType.getString(ctx, "username");
 
-        if (argument.startsWith("\"") && argument.endsWith("\"")) argument = argument.substring(1, argument.length() - 1);
+        if (argument.startsWith("\"") && argument.endsWith("\""))
+            argument = argument.substring(1, argument.length() - 1);
+
+        if (db.removeByName(argument)) {
+            ctx.getSource().sendMessage(MessageUtil.prefixedMessage("messages.info.removed-from-whitelist", argument));
+            return 1;
+        }
 
         UUID uuid = UuidUtils.returnPlayerUUID(argument);
         if (uuid == null) {
@@ -51,15 +56,17 @@ public class RemoveCommand {
         }
 
         db.removeFromWhitelist(uuid);
+
         ctx.getSource().sendMessage(MessageUtil.prefixedMessage("messages.info.removed-from-whitelist", argument));
 
         return 1;
     }
 
-    private static CompletableFuture<Suggestions> suggest(CommandContext<CommandSource> ctx, SuggestionsBuilder builder) {
+    private static CompletableFuture<Suggestions> suggest(CommandContext<CommandSource> ctx,
+            SuggestionsBuilder builder) {
         db.getWhitelistUsernames().stream()
-            .filter(s -> s.toLowerCase().startsWith(builder.getRemainingLowerCase()))
-            .forEach(builder::suggest);
+                .filter(s -> s.toLowerCase().startsWith(builder.getRemainingLowerCase()))
+                .forEach(builder::suggest);
         return builder.buildFuture();
     }
 }
