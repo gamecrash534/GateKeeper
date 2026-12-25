@@ -20,10 +20,9 @@ import xyz.gamecrash.gatekeeper.storage.Database;
 import xyz.gamecrash.gatekeeper.util.FloodgateIntegration;
 import xyz.gamecrash.gatekeeper.util.LuckPermsIntegration;
 
-import java.io.IOException;
 import java.nio.file.Path;
 
-@Plugin(id = "gatekeeper", name = "GateKeeper", version = "1.0-SNAPSHOT", description = "Velocity Whitelist Plugin", authors = {"game.crash"},
+@Plugin(id = "gatekeeper", name = "GateKeeper", version = "2.1.1", description = "Velocity Whitelist Plugin", authors = {"game.crash"},
     dependencies = {
         @Dependency(id = "floodgate", optional = true),
         @Dependency(id = "luckperms", optional = true)
