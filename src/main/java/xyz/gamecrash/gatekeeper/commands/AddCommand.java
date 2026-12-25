@@ -31,24 +31,29 @@ public class AddCommand {
     }
 
     private static int execute(CommandContext<CommandSource> ctx) {
-        String argument = StringArgumentType.getString(ctx, "username");
+    String argument = StringArgumentType.getString(ctx, "username");
 
-        if (argument.startsWith("\"") && argument.endsWith("\"")) argument = argument.substring(1, argument.length() - 1);
+    if (argument.startsWith("\"") && argument.endsWith("\"")) argument = argument.substring(1, argument.length() - 1);
 
-        UUID uuid = UuidUtils.returnPlayerUUID(argument);
-        if (uuid == null) {
-            uuid = com.velocitypowered.api.util.UuidUtils.generateOfflinePlayerUuid(argument);
-        }
-
-        if (db.isNameWhitelisted(argument) || db.isWhitelisted(uuid)) {
-            ctx.getSource().sendMessage(MessageUtil.prefixedMessage("messages.errors.already-whitelisted", argument));
+    UUID uuid = UuidUtils.returnPlayerUUID(argument);
+    if (uuid == null) {
+        String bedrockPrefix = plugin.getFloodgateIntegration().getBedrockPlayerPrefix();
+        if (bedrockPrefix != null && !bedrockPrefix.isEmpty() && argument.startsWith(bedrockPrefix)) {
+            ctx.getSource().sendMessage(MessageUtil.prefixedMessage("messages.errors.bedrock-player-not-found"));
             return 1;
         }
+        uuid = com.velocitypowered.api.util.UuidUtils.generateOfflinePlayerUuid(argument);
+    }
 
-        db.addToWhitelist(uuid, argument);
-        ctx.getSource().sendMessage(MessageUtil.prefixedMessage("messages.info.added-to-whitelist", argument));
-
+    if (db.isNameWhitelisted(argument) || db.isWhitelisted(uuid)) {
+        ctx.getSource().sendMessage(MessageUtil.prefixedMessage("messages.errors.already-whitelisted", argument));
         return 1;
     }
+
+    db.addToWhitelist(uuid, argument);
+    ctx.getSource().sendMessage(MessageUtil.prefixedMessage("messages.info.added-to-whitelist", argument));
+
+    return 1;
+}
 
 }
